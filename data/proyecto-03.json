@@ -8,18 +8,18 @@
     "repoUrl": "https://github.com/Benja868/ti3062-03"
   },
   "tasks": [
-    {"id":"T01","title":"Definir el caso, la topología y los requisitos","milestone":"Diseño","responsible":"Administración","role":"Administración","start":"2026-12-09","end":"2026-12-09","dependency":"","status":"Completada"},
-    {"id":"T02","title":"Desarrollar el gestor y generar el PDF","milestone":"Sistema de gestión","responsible":"Desarrollo","role":"Desarrollo","start":"2026-12-09","end":"2026-12-09","dependency":"T01","status":"Completada"},
-    {"id":"T03","title":"Comparar AWS y Azure con costos equivalentes","milestone":"Diseño","responsible":"Administración","role":"Administración","start":"","end":"","dependency":"T01","status":"Pendiente"},
-    {"id":"T04","title":"Construir y probar el registro y listado de tickets","milestone":"Aplicación del caso","responsible":"Desarrollo","role":"Desarrollo","start":"2026-12-09","end":"2026-12-09","dependency":"T01","status":"Completada"},
-    {"id":"T05","title":"Crear VPC, subredes, reglas e instancias","milestone":"Infraestructura","responsible":"Administración","role":"Administración","start":"2026-12-09","end":"2026-12-09","dependency":"T01","status":"Completada"},
-    {"id":"T06","title":"Publicar la aplicación y aislar PostgreSQL","milestone":"Infraestructura","responsible":"Administración","role":"Administración","start":"2026-12-09","end":"2026-12-09","dependency":"T04, T05","status":"Completada"},
-    {"id":"T07","title":"Configurar usuarios, SSH por llave, cortafuegos y auditd","milestone":"Endurecimiento","responsible":"Administración","role":"Administración","start":"2026-12-09","end":"","dependency":"T05","status":"En curso"},
-    {"id":"T08","title":"Configurar LUKS, respaldo, restauración y snapshots","milestone":"Recuperación","responsible":"Administración","role":"Administración","start":"2026-12-09","end":"2026-12-09","dependency":"T06","status":"Completada"},
-    {"id":"T09","title":"Publicar el gestor y verificar importación JSON en Pages","milestone":"Publicación","responsible":"Desarrollo","role":"Desarrollo","start":"2026-12-09","end":"2026-12-09","dependency":"T02","status":"Completada"},
-    {"id":"T10","title":"Configurar TOTP administrativo en las dos instancias","milestone":"Endurecimiento","responsible":"Por confirmar","role":"Administración","start":"","end":"","dependency":"T07","status":"Diferida"},
-    {"id":"T11","title":"Ejecutar pruebas y registrar hallazgos reales","milestone":"Validación","responsible":"Auditoría","role":"Auditoría","start":"2026-12-09","end":"","dependency":"T06, T07, T08, T09","status":"En curso"},
-    {"id":"T12","title":"Completar CIA, Gobierno TI, mejoras y preparar defensa","milestone":"Cierre","responsible":"Auditoría","role":"Auditoría","start":"2026-12-09","end":"","dependency":"T03, T11","status":"En curso"}
+    {"id":"T01","title":"Definir el caso, la topología y los requisitos","milestone":"Diseño","responsible":"Benjamin","role":"Administración","start":"2026-12-09","end":"2026-12-09","dependency":"","status":"Completada"},
+    {"id":"T02","title":"Desarrollar el gestor y generar el PDF","milestone":"Sistema de gestión","responsible":"Benjamin","role":"Desarrollo","start":"2026-12-09","end":"2026-12-09","dependency":"T01","status":"Completada"},
+    {"id":"T03","title":"Comparar AWS y Azure con costos equivalentes","milestone":"Diseño","responsible":"Benjamin","role":"Administración","start":"","end":"","dependency":"T01","status":"Pendiente"},
+    {"id":"T04","title":"Construir y probar el registro y listado de tickets","milestone":"Aplicación del caso","responsible":"Benjamin","role":"Desarrollo","start":"2026-12-09","end":"2026-12-09","dependency":"T01","status":"Completada"},
+    {"id":"T05","title":"Crear VPC, subredes, reglas e instancias","milestone":"Infraestructura","responsible":"Benjamin","role":"Administración","start":"2026-12-09","end":"2026-12-09","dependency":"T01","status":"Completada"},
+    {"id":"T06","title":"Publicar la aplicación y aislar PostgreSQL","milestone":"Infraestructura","responsible":"Benjamin","role":"Administración","start":"2026-12-09","end":"2026-12-09","dependency":"T04, T05","status":"Completada"},
+    {"id":"T07","title":"Configurar usuarios, SSH por llave, cortafuegos y auditd","milestone":"Endurecimiento","responsible":"Benjamin","role":"Administración","start":"2026-12-09","end":"","dependency":"T05","status":"En curso"},
+    {"id":"T08","title":"Configurar LUKS, respaldo, restauración y snapshots","milestone":"Recuperación","responsible":"Benjamin","role":"Administración","start":"2026-12-09","end":"2026-12-09","dependency":"T06","status":"Completada"},
+    {"id":"T09","title":"Publicar el gestor y verificar importación JSON en Pages","milestone":"Publicación","responsible":"Benjamin","role":"Desarrollo","start":"2026-12-09","end":"2026-12-09","dependency":"T02","status":"Completada"},
+    {"id":"T10","title":"Configurar TOTP administrativo en las dos instancias","milestone":"Endurecimiento","responsible":"Benjamin","role":"Administración","start":"","end":"","dependency":"T07","status":"Diferida"},
+    {"id":"T11","title":"Ejecutar pruebas y registrar hallazgos reales","milestone":"Validación","responsible":"Benjamin","role":"Auditoría","start":"2026-12-09","end":"","dependency":"T06, T07, T08, T09","status":"En curso"},
+    {"id":"T12","title":"Completar CIA, Gobierno TI, mejoras y preparar defensa","milestone":"Cierre","responsible":"Benjamin","role":"Auditoría","start":"2026-12-09","end":"","dependency":"T03, T11","status":"En curso"}
   ],
   "problem": [
     {

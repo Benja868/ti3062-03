@@ -20,7 +20,7 @@ export const modules = [
   {
     key: "planificacion", title: "Planificación y gestión", sections: [
       collection("tasks", "Cronograma", [
-        id, title, field("milestone", "Hito"), responsible,
+        id, title, field("milestone", "Hito"), field("responsible", "Responsable actual"),
         select("role", "Rol", ["Administración", "Desarrollo", "Auditoría"]),
         field("start", "Inicio", "date"), field("end", "Término", "date"),
         field("dependency", "Dependencia"), select("status", "Estado", ["Pendiente", "En curso", "Completada", "Diferida"]),
