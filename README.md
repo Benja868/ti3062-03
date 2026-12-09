@@ -1,6 +1,6 @@
 # TI3062 · Proyecto 03
 
-**Estudiante:** Nicolás. Completar el nombre académico antes de publicar.
+**Estudiante:** Benjamin. Completar el nombre académico antes de publicar.
 
 El gestor de la evaluación registra planificación, requisitos, proveedores, controles, implementación, evidencias, pruebas y evaluación final. Genera un PDF con esos registros. La aplicación del caso es una mesa de ayuda basada en Python y PostgreSQL. El diseño usa dos instancias EC2, una web pública y otra con la base privada.
 
