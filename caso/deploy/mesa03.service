@@ -1,0 +1,20 @@
+[Unit]
+Description=Mesa de ayuda TI - Proyecto 03
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/mesa03
+EnvironmentFile=/etc/mesa03.env
+ExecStart=/opt/mesa03/.venv/bin/waitress-serve --listen=127.0.0.1:8000 --call app:create_app
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+Environment=PYTHONDONTWRITEBYTECODE=1
+
+[Install]
+WantedBy=multi-user.target

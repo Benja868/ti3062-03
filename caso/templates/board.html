@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mesa de ayuda TI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='board.css') }}">
+</head>
+<body>
+  <header><div>Mesa de ayuda TI</div></header>
+  <main>
+    <section aria-labelledby="new">
+      <h1 id="new">Registrar solicitud</h1>
+      <p>Usa datos ficticios para la demostración.</p>
+      {% if created %}<p class="success" role="status">Se registró el ticket #{{ created }}.</p>{% endif %}
+      {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+      <form action="{{ url_for('add_ticket') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>Asunto
+          <input name="subject" value="{{ form.get('subject', '') }}" maxlength="100" required>
+        </label>
+        <label>Categoría
+          <select name="category" required>
+            <option value="">Selecciona una categoría</option>
+            {% for category in categories %}
+            <option value="{{ category.id }}"{% if form.get('category') == category.id|string %} selected{% endif %}>{{ category.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Descripción
+          <textarea name="description" maxlength="600" rows="5" required>{{ form.get('description', '') }}</textarea>
+        </label>
+        <button type="submit">Guardar ticket</button>
+      </form>
+    </section>
+    <section aria-labelledby="registered">
+      <h2 id="registered">Tickets recientes</h2>
+      {% if not tickets %}
+      <p>Aún no hay tickets registrados.</p>
+      {% endif %}
+      {% for ticket in tickets %}
+      <article>
+        <p class="meta">#{{ ticket.id }} · {{ ticket.category }} · {{ ticket.created_local.strftime('%d-%m-%Y %H:%M') }}</p>
+        <h3>{{ ticket.subject }}</h3>
+        <p class="description">{{ ticket.description }}</p>
+      </article>
+      {% endfor %}
+    </section>
+  </main>
+</body>
+</html>
