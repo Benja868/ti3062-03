@@ -14,12 +14,19 @@ export function createReport(data) {
     y = 20;
   }
 
-  function write(value, { size = 10, bold = false, gap = 0, indent = 0 } = {}) {
-    const leading = size * 0.43 + 1;
+  const lineHeight = size => size * 0.43 + 1;
+
+  function wrap(value, { size = 10, bold = false, indent = 0 } = {}) {
     doc.setFont("helvetica", bold ? "bold" : "normal");
     doc.setFontSize(size);
+    return doc.splitTextToSize(String(value), width - indent);
+  }
+
+  function write(value, { size = 10, bold = false, gap = 0, indent = 0 } = {}) {
+    const leading = lineHeight(size);
+    const lines = wrap(value, { size, bold, indent });
     doc.setTextColor(20, 37, 47);
-    for (const line of doc.splitTextToSize(String(value), width - indent)) {
+    for (const line of lines) {
       space(leading);
       doc.text(line, margin + indent, y + size * 0.35);
       y += leading;
@@ -31,13 +38,15 @@ export function createReport(data) {
     write(`${label}: ${value || "Pendiente de registrar"}`);
   }
 
-  function image(source) {
+  function imageLayout(source) {
     const size = doc.getImageProperties(source);
     const scale = Math.min(width / size.width, 138 / size.height);
-    const imageWidth = size.width * scale;
-    const imageHeight = size.height * scale;
+    return { imageWidth: size.width * scale, imageHeight: size.height * scale, format: size.fileType };
+  }
+
+  function image(source, { imageWidth, imageHeight, format }) {
     space(imageHeight + 3);
-    doc.addImage(source, size.fileType, margin, y, imageWidth, imageHeight);
+    doc.addImage(source, format, margin, y, imageWidth, imageHeight);
     y += imageHeight + 3;
   }
 
@@ -94,12 +103,24 @@ export function createReport(data) {
       if (!records.length) write("Pendiente de registrar.", { gap: 3 });
       if (section.key === "alternatives" && records.length) comparison(records);
       for (const record of records) {
-        space(16);
         const heading = [record.id, record.title || record.provider || record.component || record.dimension].filter(Boolean).join(" · ");
+        const fields = section.fields.filter(({ key }) =>
+          !["title", "id"].includes(key) && record[key]);
+        const attachment = fields.find(({ type }) => type === "image");
+        const layout = attachment ? imageLayout(record[attachment.key]) : null;
+        let recordHeight = 16;
+        if (layout) {
+          const headingHeight = heading ? wrap(heading, { bold: true }).length * lineHeight(10) + 0.5 : 0;
+          const captionHeight = fields
+            .filter(({ type }) => type !== "image")
+            .reduce((height, { key, label }) =>
+              height + wrap(`${label}: ${record[key]}`, { indent: 2 }).length * lineHeight(10), 0);
+          recordHeight = headingHeight + captionHeight + layout.imageHeight + 3;
+        }
+        space(recordHeight <= bottom - 20 ? recordHeight : 16);
         if (heading) write(heading, { bold: true, gap: 0.5 });
-        for (const { key, label, type } of section.fields) {
-          if (["title", "id"].includes(key) || !record[key]) continue;
-          if (type === "image") image(record[key]);
+        for (const { key, label, type } of fields) {
+          if (type === "image") image(record[key], layout);
           else write(`${label}: ${record[key]}`, { indent: 2 });
         }
         y += 2.5;
