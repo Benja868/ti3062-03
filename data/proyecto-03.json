@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "project": {
+    "number": "03",
+    "title": "Mesa de ayuda TI",
+    "student": "Nicolás",
+    "systemUrl": "",
+    "repoUrl": "https://github.com/Benja868/ti3062-03"
+  },
+  "tasks": [
+    {"id":"T01","title":"Definir el caso, la topología y los requisitos","milestone":"Diseño","responsible":"Nicolás","role":"Administración","start":"2026-12-09","end":"2026-12-09","dependency":"","status":"Completada"},
+    {"id":"T02","title":"Desarrollar el gestor y generar el PDF","milestone":"Sistema de gestión","responsible":"Nicolás","role":"Desarrollo","start":"2026-12-09","end":"2026-12-09","dependency":"T01","status":"Completada"},
+    {"id":"T03","title":"Comparar AWS y Azure con costos equivalentes","milestone":"Diseño","responsible":"Nicolás","role":"Administración","start":"","end":"","dependency":"T01","status":"Pendiente"},
+    {"id":"T04","title":"Construir y probar el registro y listado de tickets","milestone":"Aplicación del caso","responsible":"Nicolás","role":"Desarrollo","start":"2026-12-09","end":"2026-12-09","dependency":"T01","status":"Completada"},
+    {"id":"T05","title":"Crear VPC, subredes, reglas e instancias","milestone":"Infraestructura","responsible":"Nicolás","role":"Administración","start":"2026-12-09","end":"2026-12-09","dependency":"T01","status":"Completada"},
+    {"id":"T06","title":"Publicar la aplicación y aislar PostgreSQL","milestone":"Infraestructura","responsible":"Nicolás","role":"Administración","start":"2026-12-09","end":"2026-12-09","dependency":"T04, T05","status":"Completada"},
+    {"id":"T07","title":"Configurar usuarios, SSH por llave, cortafuegos y auditd","milestone":"Endurecimiento","responsible":"Nicolás","role":"Administración","start":"2026-12-09","end":"","dependency":"T05","status":"En curso"},
+    {"id":"T08","title":"Configurar LUKS, respaldo, restauración y snapshots","milestone":"Recuperación","responsible":"Nicolás","role":"Administración","start":"2026-12-09","end":"2026-12-09","dependency":"T06","status":"Completada"},
+    {"id":"T09","title":"Publicar el gestor y verificar importación JSON en Pages","milestone":"Publicación","responsible":"Nicolás","role":"Desarrollo","start":"","end":"","dependency":"T02","status":"Pendiente"},
+    {"id":"T10","title":"Configurar TOTP administrativo en las dos instancias","milestone":"Endurecimiento","responsible":"Por confirmar","role":"Administración","start":"","end":"","dependency":"T07","status":"Diferida"},
+    {"id":"T11","title":"Ejecutar pruebas y registrar hallazgos reales","milestone":"Validación","responsible":"Nicolás","role":"Auditoría","start":"2026-12-09","end":"","dependency":"T06, T07, T08, T09","status":"En curso"},
+    {"id":"T12","title":"Completar CIA, Gobierno TI, mejoras y preparar defensa","milestone":"Cierre","responsible":"Nicolás","role":"Auditoría","start":"2026-12-09","end":"","dependency":"T03, T11","status":"En curso"}
+  ],
+  "problem": [
+    {
+      "title":"Registro centralizado de solicitudes internas",
+      "context":"Caso propuesto. Una mesa de ayuda ficticia recibe solicitudes por mensajería y planillas. La dispersión dificulta asignar seguimiento y recuperar el historial si se pierde una copia.",
+      "actors":"Solicitante que registra un ticket, operador que consulta solicitudes, administrador que mantiene el servicio y auditor que verifica controles.",
+      "processes":"Recepción de solicitudes, clasificación, consulta operativa, respaldo y recuperación.",
+      "needs":"Guardar solicitudes de forma consistente, volver a consultarlas y recuperar datos frente a una falla.",
+      "features":"Formulario validado, listado desde PostgreSQL, categorías relacionadas con tickets y segmentación entre la web y la base.",
+      "dependencies":"EC2 web, EC2 de base de datos, red VPC, credenciales de aplicación y AWS Academy.",
+      "limitations":"Prototipo académico con datos ficticios. Cada capa tiene una instancia t3.micro en us-east-1a. El acceso público al caso se verificó mediante HTTP. Quedan pendientes la estimación de costos, la prueba de rendimiento y el cierre de los controles diferidos."
+    }
+  ],
+  "requirements": [
+    {"id":"RF-01","title":"Registrar solicitudes","type":"Funcional","criterion":"Con asunto, descripción y categoría válida, la aplicación guarda un ticket en PostgreSQL.","validation":"P1"},
+    {"id":"RF-02","title":"Consultar solicitudes","type":"Funcional","criterion":"La vista recupera de la base los tickets guardados y muestra su categoría relacionada.","validation":"P1, P3"},
+    {"id":"RF-03","title":"Generar y transportar el proyecto","type":"Funcional","criterion":"Editar un registro cambia el siguiente PDF y el JSON exportado se puede reimportar.","validation":"L01"},
+    {"id":"RNF-01","title":"Aislar la base de datos","type":"Seguridad","criterion":"bd-03 carece de IP pública y de ruta a Internet. TCP 5432 recibe tráfico desde sg-web-03.","validation":"P2, P3, P4"},
+    {"id":"RNF-02","title":"Restringir el acceso administrativo","type":"Seguridad","criterion":"SSH con llaves ED25519, sin root ni contraseña, con TOTP para el grupo administrador y sudo limitado para los otros roles.","validation":"P5, P6, P7"},
+    {"id":"RNF-03","title":"Resguardar y recuperar la base","type":"Disponibilidad","criterion":"Respaldo diario en /respaldos sobre LUKS, restauración verificada y snapshots de ambas instancias.","validation":"P8 y prueba de restauración"},
+    {"id":"RNF-04","title":"Responder bajo carga de demostración","type":"Rendimiento","criterion":"Meta propuesta de p95 inferior a 2 segundos al listar con 5 usuarios simultáneos y datos ficticios. Medir en las instancias del laboratorio.","validation":"Prueba de rendimiento pendiente"},
+    {"id":"RNF-05","title":"Usar privilegios mínimos en PostgreSQL","type":"Seguridad","criterion":"El usuario exclusivo opera solo en ti3062_03 desde web-03, con permisos de lectura e inserción requeridos. Su secreto se registra en la configuración privada del servicio.","validation":"P3 y comprobación de permisos"},
+    {"id":"RNF-06","title":"Auditar acciones administrativas","type":"Seguridad","criterion":"Se registran accesos SSH, uso de sudo y cambios en passwd, sudoers y configuración SSH.","validation":"P5, P7 y comprobación de registros"}
+  ],
+  "alternatives": [
+    {"provider":"AWS","services":"EC2 + VPC + EBS","security":"Security Groups referenciados entre instancias, subred privada, UFW, LUKS y auditoría del sistema operativo.","availability":"Una zona y dos instancias para el laboratorio. Recuperación mediante restauración y snapshots.","cost":"Pendiente de estimar con región, horas, tamaños y almacenamiento definidos.","source":"https://calculator.aws/","benefits":"Acceso mediante el laboratorio del curso y ejecución de la topología requerida.","limits":"La aplicación y la base son puntos únicos de falla. La continuidad depende de restauración probada."},
+    {"provider":"Microsoft Azure","services":"Azure Virtual Machines + Virtual Network + Managed Disks","security":"Grupos de seguridad de red, subred privada y controles equivalentes a nivel de Ubuntu.","availability":"Despliegue equivalente de dos máquinas en una zona con snapshots y recuperación manual.","cost":"Pendiente de estimar con supuestos equivalentes a AWS.","source":"https://azure.microsoft.com/en-us/pricing/calculator/","benefits":"Permite plantear un diseño comparable basado en máquinas virtuales Linux.","limits":"Requiere cuenta, configuración y verificación separadas. El acceso académico de este proyecto se definió para AWS Academy."}
+  ],
+  "selection": [
+    {"title":"Selección de AWS Academy","rationale":"AWS Academy es el entorno exigido por la pauta. La separación EC2/VPC permite demostrar RNF-01. Ubuntu permite aplicar los controles de RNF-02, RNF-03 y RNF-06. La comparación de costos y la medición de rendimiento quedan pendientes."}
+  ],
+  "controls": [
+    {"id":"AC-6","title":"Mínimo privilegio","risk":"Cambios o acceso a datos por un rol con permisos excesivos.","point":"Grupos Linux, sudoers y usuario de PostgreSQL","layer":"Identidad","requirement":"RNF-02, RNF-05","status":"Implementado"},
+    {"id":"IA-2","title":"Identificación y autenticación","risk":"Acceso administrativo desde una identidad sin verificar.","point":"Llaves ED25519 y AllowGroups de OpenSSH","layer":"Identidad","requirement":"RNF-02","status":"Implementado"},
+    {"id":"IA-2(1)","title":"MFA para cuentas privilegiadas","risk":"Uso de una llave administrativa comprometida.","point":"TOTP del grupo administrador en web-03 y bd-03","layer":"Identidad","requirement":"RNF-02","status":"Diferido"},
+    {"id":"SC-7","title":"Protección de límites","risk":"Exposición de PostgreSQL o movimiento desde redes públicas.","point":"Subred privada, Security Groups y firewall en ambos servidores","layer":"Red","requirement":"RNF-01","status":"Implementado"},
+    {"id":"SC-28","title":"Protección de la información en reposo","risk":"Lectura de respaldos al acceder al volumen cerrado.","point":"LUKS en /respaldos","layer":"Aplicación","requirement":"RNF-03","status":"Implementado"},
+    {"id":"CP-9","title":"Respaldo del sistema","risk":"Pérdida irrecuperable de tickets.","point":"Copia diaria de PostgreSQL en volumen cifrado","layer":"Aplicación","requirement":"RNF-03","status":"Implementado"},
+    {"id":"CP-10","title":"Recuperación y reconstitución","risk":"Interrupción prolongada por falla de un volumen o error operativo.","point":"Restauración probada y snapshots EC2 de los volúmenes","layer":"Proveedor","requirement":"RNF-03","status":"Implementado"},
+    {"id":"AU-12","title":"Generación de registros de auditoría","risk":"Cambios privilegiados sin trazabilidad.","point":"auditd y registro de accesos SSH","layer":"Identidad","requirement":"RNF-06","status":"Pendiente"},
+    {"id":"SI-10","title":"Validación de entradas","risk":"Registros inválidos o manipulación de consultas desde el formulario.","point":"Validación del servidor y consultas parametrizadas","layer":"Aplicación","requirement":"RF-01","status":"Implementado"}
+  ],
+  "topology": [
+    {"component":"VPC-03","value":"10.3.0.0/16 · us-east-1","rule":"VPC dedicada de AWS Academy. Ambas subredes en us-east-1a para simplificar el despliegue del laboratorio. Una falla de zona afecta a ambos servidores."},
+    {"component":"Subred pública","value":"10.3.1.0/24","rule":"Tabla pública con 0.0.0.0/0 hacia IGW-03"},
+    {"component":"Subred privada","value":"10.3.2.0/24","rule":"Tabla propia con ruta local. Asignación pública deshabilitada"},
+    {"component":"IGW-03","value":"Internet Gateway","rule":"Asociado a VPC-03"},
+    {"component":"web-03","value":"Ubuntu 24.04 · t3.micro · 10.3.1.231","rule":"Subred pública, UFW y rol de bastión. Mesa de ayuda publicada por HTTP."},
+    {"component":"bd-03","value":"Ubuntu 24.04 · t3.micro · 10.3.2.151","rule":"Subred privada, UFW y PostgreSQL 16. Sin IPv4 pública."},
+    {"component":"ssg-web-03","value":"TCP 80/443 y TCP 22","rule":"80/443 desde 0.0.0.0/0. 22 desde la IPv4 administrativa /32. Corresponde al grupo web de la pauta."},
+    {"component":"ssg-db-03","value":"TCP 5432 y TCP 22","rule":"5432 y 22 desde ssg-web-03. SSH por web-03. Corresponde al grupo de base de la pauta."},
+    {"component":"Base de datos","value":"ti3062_03 · PostgreSQL 16","rule":"app03 conecta mediante TLS desde web-03 y tiene lectura e inserción limitadas. La credencial se guarda fuera del repositorio."},
+    {"component":"Volumen de respaldos","value":"EBS 2 GiB · LUKS2 · /respaldos","rule":"Respaldo lógico diario mediante cron, con montaje comprobado antes de escribir."}
+  ],
+  "log": [
+    {"date":"2026-12-09","title":"Gestor local implementado","responsible":"Nicolás","task":"T02","details":"En una prueba local de Edge se editaron datos, se recargó la página, se verificaron los indicadores y se descargó el PDF. El JSON exportado restauró el estado y un archivo inválido se rechazó.","evidence":""},
+    {"date":"2026-12-09","title":"Aplicación del caso probada localmente","responsible":"Nicolás","task":"T04","details":"En un clúster de prueba PostgreSQL 18 se creó un ticket ficticio desde Edge. El listado lo volvió a mostrar al recargar. Las comprobaciones confirmaron la lectura y la inserción permitidas, y el rechazo del acceso del rol a otra base.","evidence":""},
+    {"date":"2026-12-09","title":"Red e instancias de AWS Academy","responsible":"Nicolás","task":"T05","details":"Se crearon VPC-03, dos subredes, IGW-03, dos tablas explícitas, los grupos de seguridad e instancias web-03 y bd-03 en us-east-1a. La tabla privada tiene solo ruta local.","evidence":""},
+    {"date":"2026-12-09","title":"Despliegue de la mesa de ayuda","responsible":"Nicolás","task":"T06","details":"web-03 ejecuta Waitress detrás de Nginx y usa app03 por TLS hacia el PostgreSQL privado. El navegador registró el ticket ficticio #1, categoría Equipos, y lo mostró en el listado.","evidence":""},
+    {"date":"2026-12-09","title":"Respaldo y restauración","responsible":"Nicolás","task":"T08","details":"Se montó LUKS2 en /respaldos, se ejecutó pg_dump -Fc y se recuperó el ticket #1 con pg_restore en una base de prueba. Cron quedó activo a las 03:00 de bd-03. Se completaron tres instantáneas de EBS.","evidence":""},
+    {"date":"2026-12-09","title":"Controles de host y auditoría","responsible":"Nicolás","task":"T07","details":"UFW y OpenSSH endurecido en ambas instancias. Se crearon tres grupos y cuentas por rol, se probó admin03 tras aplicar AllowGroups y se verificó auditd en web-03. Pendiente registrar la carga de reglas en bd-03.","evidence":""}
+  ],
+  "evidence": [],
+  "tests": [
+    {"id":"P1","title":"Acceso web público","objective":"Verificar registro y consulta desde una red externa.","command":"Abrir la IPv4 pública de web-03 por HTTP y guardar un ticket ficticio en Equipos.","expected":"Se abre la aplicación y el ticket insertado aparece en el listado.","observed":"Por HTTP se registró y listó el ticket #1, asunto ram, categoría Equipos. HTTPS sigue pendiente.","status":"Aprobada","control":"SC-7, SI-10","evidence":""},
+    {"id":"P2","title":"Aislamiento exterior de la base","objective":"Verificar que bd-03 no es alcanzable desde Internet.","command":"Revisar la interfaz de bd-03 y su asociación a rt-privada-03 en EC2/VPC.","expected":"La instancia carece de IPv4 pública y PostgreSQL no es accesible desde el exterior.","observed":"La consola mostró bd-03 sin IPv4 pública y con tabla de ruta exclusivamente local. Falta cerrar el registro de la prueba exterior.","status":"Pendiente","control":"SC-7","evidence":""},
+    {"id":"P3","title":"Conexión web a PostgreSQL","objective":"Verificar la conexión privada con el rol exclusivo de la aplicación.","command":"Desde web-03, conectar con psql a 10.3.2.151, dbname=ti3062_03, user=app03 y sslmode=require. Consultar current_user, current_database(), inet_client_addr() y mesa.categories.","expected":"La conexión y las operaciones necesarias funcionan desde web-03.","observed":"Conexión autenticada como app03 desde 10.3.1.231 y consulta correcta de las cuatro categorías.","status":"Aprobada","control":"SC-7, AC-6","evidence":""},
+    {"id":"P4","title":"Salida privada a Internet","objective":"Verificar el retiro de la salida temporal después de la instalación.","command":"En bd-03, curl -q --noproxy '*' -I --connect-timeout 5 --max-time 8 https://archive.ubuntu.com/ubuntu/","expected":"La tabla solo tiene ruta local y no se alcanza un destino público desde bd-03.","observed":"curl devolvió código 28 y Connection timeout. La tabla rt-privada-03 tiene solo 10.3.0.0/16 hacia local.","status":"Aprobada","control":"SC-7","evidence":""},
+    {"id":"P5","title":"Rechazo de SSH con contraseña o root","objective":"Comprobar las políticas de acceso SSH.","command":"Intentar SSH hacia web-03 usando solo contraseña y luego como root. Revisar sshd -T en ambos hosts.","expected":"Ambos intentos son rechazados.","observed":"Los dos intentos fueron rechazados en web-03 con Permission denied (publickey). En bd-03 se verificó la configuración efectiva y falta la captura de los intentos.","status":"Pendiente","control":"IA-2","evidence":""},
+    {"id":"P6","title":"SSH administrativo sin TOTP","objective":"Verificar que una llave sola no da acceso a una cuenta del grupo administrador.","command":"","expected":"Rechazo del inicio administrativo sin un código TOTP válido.","observed":"","status":"Diferida","control":"IA-2(1)","evidence":""},
+    {"id":"P7","title":"Comando sudo fuera del rol","objective":"Verificar separación de funciones y auditoría.","command":"Como dev03 en web-03, consultar el estado permitido de mesa03.service y ejecutar sudo -n /usr/bin/id. Revisar ausearch -k sudo03 -ts recent -i.","expected":"El comando fuera del rol se deniega y se registra el intento de sudo.","observed":"La consulta de estado funcionó. sudo -n /usr/bin/id terminó con a password is required y auditd registró el intento con dev03.","status":"Aprobada","control":"AC-6, AU-12","evidence":""},
+    {"id":"P8","title":"Lectura de respaldo con LUKS cerrado","objective":"Verificar confidencialidad en reposo.","command":"Desmontar /respaldos, cerrar respaldos03, comprobar blkid -p /dev/nvme1n1 e intentar abrir el archivo con pg_restore --list.","expected":"El respaldo queda inaccesible mientras el volumen está cerrado.","observed":"blkid mostró crypto_LUKS. pg_restore devolvió Permission denied. Se abrió y montó nuevamente el volumen.","status":"Aprobada","control":"SC-28","evidence":""},
+    {"id":"P9","title":"Restauración de respaldo","objective":"Verificar recuperación en una base separada.","command":"Generar un respaldo con pg_dump -Fc, crear una base de prueba y restaurar con pg_restore --single-transaction --no-privileges. Consultar mesa.tickets.","expected":"La base de prueba recupera el ticket original.","observed":"La restauración recuperó el ticket #1 con asunto ram, verificado mediante SELECT.","status":"Aprobada","control":"CP-9, CP-10","evidence":""},
+    {"id":"L01","title":"Edición y recuperación del gestor (local)","objective":"Verificar RF-03 durante el desarrollo.","command":"Editar el título y el estado de una tarea en Edge, recargar, exportar el JSON, restaurarlo y descargar el PDF.","expected":"La edición persiste, las métricas cambian y el PDF refleja el nuevo título.","observed":"La edición persistió y se recuperó desde el JSON. El PDF regenerado incluyó el título nuevo.","status":"Aprobada","control":"","evidence":""},
+    {"id":"L02","title":"Formulario y consulta de PostgreSQL (local)","objective":"Verificar RF-01 y RF-02 antes del despliegue.","command":"Ingresar un ticket ficticio en Edge con PostgreSQL 18 local y recargar el listado.","expected":"El ticket aparece con la categoría elegida después de recargar.","observed":"El ticket se insertó y se recuperó con la categoría Equipos.","status":"Aprobada","control":"AC-6, SI-10","evidence":""}
+  ],
+  "findings": [
+    {"id":"H01","title":"PostgreSQL rechazaba la conexión privada","type":"Falla","impact":"El nombre del archivo incluido en pg_hba.conf llevaba comillas simples. Se corrigió la directiva y se reinició PostgreSQL. P3 verificó la conexión TLS desde web-03.","requirement":"RNF-01, RNF-05","control":"SC-7, AC-6","evidence":""},
+    {"id":"H02","title":"Error HTTP 500 por una plantilla inaccesible","type":"Falla","impact":"El registro mostró TemplateNotFound: board.html. Se instalaron las plantillas y estilos con permisos explícitos y se reinició mesa03. P1 verificó el registro y listado.","requirement":"RF-01, RF-02","control":"CP-10","evidence":""},
+    {"id":"H03","title":"TOTP administrativo diferido","type":"Desviación","impact":"La llave SSH y AllowGroups restringen el acceso. Sigue pendiente exigir TOTP para mitigar el compromiso de una llave administrativa.","requirement":"RNF-02","control":"IA-2(1)","evidence":""}
+  ],
+  "cia": [
+    {"dimension":"Confidencialidad","analysis":"PostgreSQL opera en una subred privada y la conexión de la aplicación usa TLS. LUKS protege el archivo de respaldo al cerrar el volumen. El formulario público está verificado por HTTP y se usa con datos ficticios.","control":"SC-7, SC-28","evidence":"P3, P4, P8"},
+    {"dimension":"Integridad","analysis":"El formulario valida los campos antes de ejecutar consultas parametrizadas. El rol de aplicación posee permisos limitados y el rol de desarrollo tiene comandos de sudo específicos.","control":"SI-10, AC-6, AU-12","evidence":"P1, P3, P7"},
+    {"dimension":"Disponibilidad","analysis":"El respaldo lógico se probó restaurando un ticket en una base separada. Las tres instantáneas EBS permiten reconstruir volúmenes. La aplicación depende de dos instancias en una sola zona.","control":"CP-9, CP-10","evidence":"P9 y listado de instantáneas"}
+  ],
+  "risks": [
+    {"id":"R01","title":"Interrupción de una instancia o zona","impact":"Se interrumpe el servicio hasta restaurar el componente afectado. La topología actual usa una sola zona.","control":"CP-10","status":"Abierto"},
+    {"id":"R02","title":"Compromiso de llave administrativa","impact":"Una llave administrativa y su frase de paso comprometidas podrían permitir cambios privilegiados mientras el TOTP esté diferido.","control":"IA-2(1)","status":"Abierto"},
+    {"id":"R03","title":"Intercepción del tráfico HTTP","impact":"Los datos enviados al formulario podrían quedar expuestos durante el tránsito. La demostración usa solicitudes ficticias.","control":"SC-8","status":"Abierto"},
+    {"id":"R04","title":"Respaldo omitido tras un reinicio","impact":"El trabajo diario omite la copia si el volumen LUKS está cerrado, por lo que la última copia podría quedar desactualizada hasta que se monte el volumen.","control":"CP-9","status":"Abierto"}
+  ],
+  "governance": [
+    {"title":"Identidad y acceso","analysis":"Administración gestiona la infraestructura. Desarrollo consulta el estado de su servicio. Auditoría inspecciona los accesos. Los cambios privilegiados se registran y se prueban por separado.","control":"AC-6, IA-2, AU-12"},
+    {"title":"Monitoreo y continuidad","analysis":"Auditoría revisa el registro de accesos y las ejecuciones de sudo. Administración revisa los respaldos, conserva las instantáneas y documenta la restauración de un ticket.","control":"AU-12, CP-9, CP-10"}
+  ],
+  "improvements": [
+    {"title":"Medir recuperación ante una falla","risk":"R01","action":"Cronometrar una restauración completa a un entorno de prueba y registrar el punto y el tiempo de recuperación alcanzados.","responsible":"Administración","control":"CP-10","evidence":"P9"},
+    {"title":"Completar TOTP administrativo","risk":"R02","action":"Configurar TOTP en el equipo del titular y ejecutar P6 en ambas instancias.","responsible":"Administración","control":"IA-2(1)","evidence":""},
+    {"title":"Habilitar HTTPS público","risk":"R03","action":"Configurar certificado, habilitar HTTPS y volver a ejecutar la prueba de registro y consulta por el puerto 443.","responsible":"Administración","control":"SC-8","evidence":"P1"},
+    {"title":"Verificar copias posteriores al reinicio","risk":"R04","action":"Incluir el desbloqueo de LUKS en el procedimiento de arranque y revisar el registro de cron para detectar copias omitidas.","responsible":"Administración","control":"CP-9","evidence":"P8, P9"}
+  ]
+}

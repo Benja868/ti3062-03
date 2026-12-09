@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proyecto 03 · Mesa de ayuda</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./vendor/jspdf.umd.min.js" defer></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#view">Ir al contenido</a>
+  <div class="layout">
+    <aside>
+      <a class="brand" href="#resumen">
+        <span aria-hidden="true" class="mark">03</span>
+        <span>Proyecto integrador<small>TI3062 · Seguridad cloud</small></span>
+      </a>
+      <nav aria-label="Módulos del proyecto" id="navigation"></nav>
+      <p class="local-note">Los cambios se guardan en este navegador.</p>
+    </aside>
+    <main>
+      <header class="toolbar">
+        <span>Sistema de gestión</span>
+        <div class="actions">
+          <button type="button" id="import">Importar JSON</button>
+          <input type="file" id="file" accept=".json,application/json" hidden>
+          <button type="button" id="export">Exportar JSON</button>
+          <button type="button" id="pdf" class="primary">Descargar PDF</button>
+        </div>
+      </header>
+      <p id="status" class="status" role="status"></p>
+      <div id="view" tabindex="-1"><p>Cargando proyecto…</p></div>
+    </main>
+  </div>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="editor-form">
+      <h2 id="editor-title"></h2>
+      <div id="fields"></div>
+      <p id="editor-error" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="cancel">Cancelar</button>
+        <button type="submit" class="primary">Guardar cambios</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
