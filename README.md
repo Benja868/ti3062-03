@@ -1,8 +1,10 @@
 # TI3062 · Proyecto 03
 
-**Estudiante:** Benjamin. Completar el nombre académico antes de publicar.
+**Estudiante:** Benjamin.
 
 El gestor de la evaluación registra planificación, requisitos, proveedores, controles, implementación, evidencias, pruebas y evaluación final. Genera un PDF con esos registros. La aplicación del caso es una mesa de ayuda basada en Python y PostgreSQL. El diseño usa dos instancias EC2, una web pública y otra con la base privada.
+
+La planificación y la bitácora públicas identifican a los responsables por su rol funcional. El registro privado de evaluación conserva la identificación original de los aportes.
 
 ## Abrir el gestor en Windows
 
