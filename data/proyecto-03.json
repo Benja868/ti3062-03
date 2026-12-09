@@ -3,8 +3,8 @@
   "project": {
     "number": "03",
     "title": "Mesa de ayuda TI",
-    "student": "Nicolás",
-    "systemUrl": "",
+    "student": "Benjamin",
+    "systemUrl": "https://ti3062-03-3mc.pages.dev/",
     "repoUrl": "https://github.com/Benja868/ti3062-03"
   },
   "tasks": [
@@ -16,7 +16,7 @@
     {"id":"T06","title":"Publicar la aplicación y aislar PostgreSQL","milestone":"Infraestructura","responsible":"Nicolás","role":"Administración","start":"2026-12-09","end":"2026-12-09","dependency":"T04, T05","status":"Completada"},
     {"id":"T07","title":"Configurar usuarios, SSH por llave, cortafuegos y auditd","milestone":"Endurecimiento","responsible":"Nicolás","role":"Administración","start":"2026-12-09","end":"","dependency":"T05","status":"En curso"},
     {"id":"T08","title":"Configurar LUKS, respaldo, restauración y snapshots","milestone":"Recuperación","responsible":"Nicolás","role":"Administración","start":"2026-12-09","end":"2026-12-09","dependency":"T06","status":"Completada"},
-    {"id":"T09","title":"Publicar el gestor y verificar importación JSON en Pages","milestone":"Publicación","responsible":"Nicolás","role":"Desarrollo","start":"","end":"","dependency":"T02","status":"Pendiente"},
+    {"id":"T09","title":"Publicar el gestor y verificar importación JSON en Pages","milestone":"Publicación","responsible":"Desarrollo","role":"Desarrollo","start":"2026-12-09","end":"2026-12-09","dependency":"T02","status":"Completada"},
     {"id":"T10","title":"Configurar TOTP administrativo en las dos instancias","milestone":"Endurecimiento","responsible":"Por confirmar","role":"Administración","start":"","end":"","dependency":"T07","status":"Diferida"},
     {"id":"T11","title":"Ejecutar pruebas y registrar hallazgos reales","milestone":"Validación","responsible":"Nicolás","role":"Auditoría","start":"2026-12-09","end":"","dependency":"T06, T07, T08, T09","status":"En curso"},
     {"id":"T12","title":"Completar CIA, Gobierno TI, mejoras y preparar defensa","milestone":"Cierre","responsible":"Nicolás","role":"Auditoría","start":"2026-12-09","end":"","dependency":"T03, T11","status":"En curso"}
@@ -36,7 +36,7 @@
   "requirements": [
     {"id":"RF-01","title":"Registrar solicitudes","type":"Funcional","criterion":"Con asunto, descripción y categoría válida, la aplicación guarda un ticket en PostgreSQL.","validation":"P1"},
     {"id":"RF-02","title":"Consultar solicitudes","type":"Funcional","criterion":"La vista recupera de la base los tickets guardados y muestra su categoría relacionada.","validation":"P1, P3"},
-    {"id":"RF-03","title":"Generar y transportar el proyecto","type":"Funcional","criterion":"Editar un registro cambia el siguiente PDF y el JSON exportado se puede reimportar.","validation":"L01"},
+    {"id":"RF-03","title":"Generar y transportar el proyecto","type":"Funcional","criterion":"Editar un registro cambia el siguiente PDF y el JSON exportado se puede reimportar.","validation":"L01, L03"},
     {"id":"RNF-01","title":"Aislar la base de datos","type":"Seguridad","criterion":"bd-03 carece de IP pública y de ruta a Internet. TCP 5432 recibe tráfico desde sg-web-03.","validation":"P2, P3, P4"},
     {"id":"RNF-02","title":"Restringir el acceso administrativo","type":"Seguridad","criterion":"SSH con llaves ED25519, sin root ni contraseña, con TOTP para el grupo administrador y sudo limitado para los otros roles.","validation":"P5, P6, P7"},
     {"id":"RNF-03","title":"Resguardar y recuperar la base","type":"Disponibilidad","criterion":"Respaldo diario en /respaldos sobre LUKS, restauración verificada y snapshots de ambas instancias.","validation":"P8 y prueba de restauración"},
@@ -80,7 +80,8 @@
     {"date":"2026-12-09","title":"Red e instancias de AWS Academy","responsible":"Nicolás","task":"T05","details":"Se crearon VPC-03, dos subredes, IGW-03, dos tablas explícitas, los grupos de seguridad e instancias web-03 y bd-03 en us-east-1a. La tabla privada tiene solo ruta local.","evidence":""},
     {"date":"2026-12-09","title":"Despliegue de la mesa de ayuda","responsible":"Nicolás","task":"T06","details":"web-03 ejecuta Waitress detrás de Nginx y usa app03 por TLS hacia el PostgreSQL privado. El navegador registró el ticket ficticio #1, categoría Equipos, y lo mostró en el listado.","evidence":""},
     {"date":"2026-12-09","title":"Respaldo y restauración","responsible":"Nicolás","task":"T08","details":"Se montó LUKS2 en /respaldos, se ejecutó pg_dump -Fc y se recuperó el ticket #1 con pg_restore en una base de prueba. Cron quedó activo a las 03:00 de bd-03. Se completaron tres instantáneas de EBS.","evidence":""},
-    {"date":"2026-12-09","title":"Controles de host y auditoría","responsible":"Nicolás","task":"T07","details":"UFW y OpenSSH endurecido en ambas instancias. Se crearon tres grupos y cuentas por rol, se probó admin03 tras aplicar AllowGroups y se verificó auditd en web-03. Pendiente registrar la carga de reglas en bd-03.","evidence":""}
+    {"date":"2026-12-09","title":"Controles de host y auditoría","responsible":"Nicolás","task":"T07","details":"UFW y OpenSSH endurecido en ambas instancias. Se crearon tres grupos y cuentas por rol, se probó admin03 tras aplicar AllowGroups y se verificó auditd en web-03. Pendiente registrar la carga de reglas en bd-03.","evidence":""},
+    {"date":"2026-12-09","title":"Gestor publicado en Cloudflare Pages","responsible":"Desarrollo","task":"T09","details":"La rama main de GitHub se vinculó a Cloudflare Pages. La URL pública respondió y en Edge se comprobó la importación del JSON y la descarga de proyecto-03.pdf.","evidence":""}
   ],
   "evidence": [],
   "tests": [
@@ -94,7 +95,8 @@
     {"id":"P8","title":"Lectura de respaldo con LUKS cerrado","objective":"Verificar confidencialidad en reposo.","command":"Desmontar /respaldos, cerrar respaldos03, comprobar blkid -p /dev/nvme1n1 e intentar abrir el archivo con pg_restore --list.","expected":"El respaldo queda inaccesible mientras el volumen está cerrado.","observed":"blkid mostró crypto_LUKS. pg_restore devolvió Permission denied. Se abrió y montó nuevamente el volumen.","status":"Aprobada","control":"SC-28","evidence":""},
     {"id":"P9","title":"Restauración de respaldo","objective":"Verificar recuperación en una base separada.","command":"Generar un respaldo con pg_dump -Fc, crear una base de prueba y restaurar con pg_restore --single-transaction --no-privileges. Consultar mesa.tickets.","expected":"La base de prueba recupera el ticket original.","observed":"La restauración recuperó el ticket #1 con asunto ram, verificado mediante SELECT.","status":"Aprobada","control":"CP-9, CP-10","evidence":""},
     {"id":"L01","title":"Edición y recuperación del gestor (local)","objective":"Verificar RF-03 durante el desarrollo.","command":"Editar el título y el estado de una tarea en Edge, recargar, exportar el JSON, restaurarlo y descargar el PDF.","expected":"La edición persiste, las métricas cambian y el PDF refleja el nuevo título.","observed":"La edición persistió y se recuperó desde el JSON. El PDF regenerado incluyó el título nuevo.","status":"Aprobada","control":"","evidence":""},
-    {"id":"L02","title":"Formulario y consulta de PostgreSQL (local)","objective":"Verificar RF-01 y RF-02 antes del despliegue.","command":"Ingresar un ticket ficticio en Edge con PostgreSQL 18 local y recargar el listado.","expected":"El ticket aparece con la categoría elegida después de recargar.","observed":"El ticket se insertó y se recuperó con la categoría Equipos.","status":"Aprobada","control":"AC-6, SI-10","evidence":""}
+    {"id":"L02","title":"Formulario y consulta de PostgreSQL (local)","objective":"Verificar RF-01 y RF-02 antes del despliegue.","command":"Ingresar un ticket ficticio en Edge con PostgreSQL 18 local y recargar el listado.","expected":"El ticket aparece con la categoría elegida después de recargar.","observed":"El ticket se insertó y se recuperó con la categoría Equipos.","status":"Aprobada","control":"AC-6, SI-10","evidence":""},
+    {"id":"L03","title":"Gestor publicado, importación y descarga","objective":"Verificar el gestor desde su URL pública de Cloudflare Pages.","command":"Abrir el sitio en Edge, importar data/proyecto-03.json y pulsar Descargar PDF.","expected":"El gestor carga el proyecto 03, restaura el JSON y descarga proyecto-03.pdf.","observed":"La URL respondió con HTTP 200, el gestor restauró el JSON correctamente y Edge descargó proyecto-03.pdf.","status":"Aprobada","control":"","evidence":""}
   ],
   "findings": [
     {"id":"H01","title":"PostgreSQL rechazaba la conexión privada","type":"Falla","impact":"El nombre del archivo incluido en pg_hba.conf llevaba comillas simples. Se corrigió la directiva y se reinició PostgreSQL. P3 verificó la conexión TLS desde web-03.","requirement":"RNF-01, RNF-05","control":"SC-7, AC-6","evidence":""},

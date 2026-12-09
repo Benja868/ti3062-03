@@ -18,10 +18,10 @@ Un JSON exportado reemplaza los datos del navegador al confirmar la importación
 
 ## Estado de la entrega
 
-- Gestor local implementado. URL prevista en Cloudflare Pages: `https://ti3062-03.pages.dev`, sujeta a disponibilidad del nombre y despliegue.
+- Gestor publicado. Se verificaron la importación del JSON y la descarga del PDF. [Gestor del proyecto 03 en Cloudflare Pages](https://ti3062-03-3mc.pages.dev/)
 - Repositorio público creado. El gestor ya registra su URL. [ti3062-03 en GitHub](https://github.com/Benja868/ti3062-03)
 - Aplicación de tickets verificada por HTTP en EC2 con PostgreSQL 16 privado. El JSON registra las pruebas, hallazgos y respaldos observados en AWS Academy.
-- Quedan pendientes la primera subida a GitHub, Cloudflare Pages, la estimación de costos, las capturas de evidencia y el cierre de las pruebas restantes. El TOTP administrativo continúa diferido.
+- Quedan pendientes la estimación de costos, las capturas de evidencia y el cierre de las pruebas restantes. El TOTP administrativo continúa diferido.
 
 ## Orden de implementación
 
